@@ -482,9 +482,9 @@ function accBuild(){
   <div class="k1" id="acIw"><small>Ingresos hoy</small><b id="acIn">0</b></div>
   <div class="k4" id="acRw"><small>Proveedores y contratistas</small><button class="btn pr" id="acRb" type="button" style="width:100%;font-size:15px;font-weight:700;margin-top:4px">🔁 Recurrentes</button></div>
   <div class="k2"><small>Salidas hoy</small><b id="acOut">0</b></div>
-  <div class="k3"><small>Contratistas dentro</small><b id="acCo">0</b></div>
-  <div class="k4"><small>Proveedores dentro</small><b id="acPr">0</b></div>
-  <div class="k1"><small>Visitantes dentro</small><b id="acVi">0</b></div>
+  <div class="k3"><small>Contratistas adentro</small><b id="acCo">0</b></div>
+  <div class="k4"><small>Proveedores adentro</small><b id="acPr">0</b></div>
+  <div class="k1"><small>Visitantes adentro</small><b id="acVi">0</b></div>
   <div><small>Estado</small><b id="acEs" style="font-size:16px">🟡 Cargando</b></div>
   <div><small>Hora actual</small><b id="acHr" style="font-size:16px">--:--</b><em id="acSy">Sync: --</em></div></div>
   <div id="acMsg"></div>
@@ -492,9 +492,9 @@ function accBuild(){
   <div id="acMain">
   <div class="card"><div class="ct">Últimos movimientos de hoy</div><div class="wrap"><table class="ac-t"><thead><tr><th>Hora</th><th>Nombre</th><th>Rol</th><th>Movimiento</th></tr></thead><tbody id="acTb"></tbody></table></div></div>
   <div class="ac2">
-   <div class="card"><div class="ac-h"><div class="ct">Contratistas dentro</div><span class="pill ok" id="acCn">0</span></div><div id="acLc"></div></div>
-   <div class="card"><div class="ac-h"><div class="ct">Proveedores dentro</div><span class="pill ok" id="acPn">0</span></div><div id="acLp"></div></div>
-   <div class="card"><div class="ac-h"><div class="ct">Visitantes dentro</div><span class="pill ok" id="acVn">0</span></div><div id="acLv"></div></div>
+   <div class="card"><div class="ac-h"><div class="ct">Contratistas adentro</div><span class="pill ok" id="acCn">0</span></div><div id="acLc"></div></div>
+   <div class="card"><div class="ac-h"><div class="ct">Proveedores adentro</div><span class="pill ok" id="acPn">0</span></div><div id="acLp"></div></div>
+   <div class="card"><div class="ac-h"><div class="ct">Visitantes adentro</div><span class="pill ok" id="acVn">0</span></div><div id="acLv"></div></div>
   </div>
   <div class="mu" style="margin-top:10px">Datos en vivo del Firebase de Control de Acceso · se actualiza en tiempo real.</div></div>`;
 }
@@ -560,7 +560,7 @@ function accRender(){
  rcrRender();
  accDentro(AC.ing,AC.sal,"CONTRATISTA","acLc","acCo","acCn","Sin contratistas activos");
  accDentro(AC.ing,AC.sal,"PROVEEDOR","acLp","acPr","acPn","Sin proveedores activos");
- accDentro(AC.ing,AC.sal,"VISITANTE","acLv","acVi","acVn","Sin visitantes dentro",r=>{const u=String(r||"").trim().toUpperCase();return u!=="CONTRATISTA"&&u!=="PROVEEDOR"});
+ accDentro(AC.ing,AC.sal,"VISITANTE","acLv","acVi","acVn","Sin visitantes adentro",r=>{const u=String(r||"").trim().toUpperCase();return u!=="CONTRATISTA"&&u!=="PROVEEDOR"});
 }
 function accPrune(sal){
  const out=new Set(sal.map(x=>String(x[2]).trim()));let ch=false;
@@ -636,7 +636,7 @@ function rcrRender(){
  let h='<div class="card"><div class="ac-h"><div class="ct">Recurrentes</div><button class="btn" id="acRx" type="button">← Volver</button></div><div class="mu">Proveedores y contratistas que ingresaron al menos '+RCR.min+' veces (en días distintos) durante los últimos '+RCR.dias+' días.</div></div>';
  h+=L.length?L.map(c=>'<div class="card"><div class="ac-h"><div class="ct">'+esc(c.n)+'</div><span class="pill ok">'+c.ps.length+'</span></div>'
   +c.ps.map(p=>'<div class="ac-i"><div><b>'+esc(p.f[3]||"-")+'</b><small>'+esc(String(p.f[4]||"").trim())+' · Última ubicación: '+esc(p.dst||"Sin ubicación")+'</small></div>'
-   +(p.dentro?'<span class="pill ok">Dentro</span>':'<button class="btn pr bi" data-ri="'+esc(p.d)+'" data-rk="'+esc(busNorm(c.n))+'"'+(RCR.pend.has(p.d)?' disabled':'')+'>Ingreso</button>')+'</div>').join("")+'</div>').join(""):'<div class="card"><div class="mu">Todavía no hay empresas recurrentes.</div></div>';
+   +(p.dentro?'<span class="pill ok">Adentro</span>':'<button class="btn pr bi" data-ri="'+esc(p.d)+'" data-rk="'+esc(busNorm(c.n))+'"'+(RCR.pend.has(p.d)?' disabled':'')+'>Ingreso</button>')+'</div>').join("")+'</div>').join(""):'<div class="card"><div class="mu">Todavía no hay empresas recurrentes.</div></div>';
  box.innerHTML=h;
 }
 function rcrToggle(v){
@@ -713,7 +713,7 @@ function busRender(){
  n.textContent=tot?(tot+" persona"+(tot>1?"s":"")+" encontrada"+(tot>1?"s":"")+(tot>lim?" · mostrando las "+lim+" más recientes":"")):"Sin resultados";
  r.innerHTML=L.map((p,ix)=>{
   const f=p.rows[0],ti=+accDate(f[0])||0,to=p.outs.length?(+accDate(p.outs[0][0])||0):0;
-  const stt=(p.outs.length&&to>=ti)?'<span class="pill gy">Salió '+busFmt(p.outs[0][0])+'</span>':accHoy(f[0])?'<span class="pill ok">Dentro</span>':'<span class="pill wn">Sin salida registrada</span>';
+  const stt=(p.outs.length&&to>=ti)?'<span class="pill gy">Salió '+busFmt(p.outs[0][0])+'</span>':accHoy(f[0])?'<span class="pill ok">Adentro</span>':'<span class="pill wn">Sin salida registrada</span>';
   const key=p.d||("n:"+busNorm(f[3])),op=AC.bo.has(key)?" open":"";
   const hist=p.rows.length>1?`<details data-bk="${esc(key)}"${op}><summary>Historial de ingresos (${p.rows.length})</summary>${p.rows.map(x=>`<div class="nv"><b>${busFmt(x[0])}</b><div class="mg">${busFields(x.slice(1),1)}</div></div>`).join("")}${p.outs.length?`<div class="mu" style="margin-top:8px">Salidas registradas: ${p.outs.map(x=>busFmt(x[0])).join(" · ")}</div>`:""}</details>`:(p.outs.length?`<div class="mu" style="margin-top:8px">Salidas registradas: ${p.outs.map(x=>busFmt(x[0])).join(" · ")}</div>`:"");
   return `<div class="bp"><div class="rh"><div style="flex:1"><h3>${esc(f[3]||"-")}</h3><div class="mu">Cédula: ${esc(p.d||"-")} · ${esc(f[4]||"-")}</div></div>${stt}</div><div class="mg" style="margin-top:10px">${busFields(f)}</div>${hist}</div>`}).join("");
@@ -1730,6 +1730,7 @@ html .k>div:nth-child(1) b{color:var(--rd)}html .k>div:nth-child(2) b,html .k>di
 /* Botones de ingreso: la palabra siempre completa, nunca partida ni recortada */
 html .btn.bi,html button.bi{white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none;flex:none;width:auto;min-width:max-content;overflow:visible;text-overflow:clip}
 html .ac-i>div:first-child{min-width:0;flex:1 1 auto}
+html .pill{white-space:nowrap;word-break:normal;overflow-wrap:normal;flex:none}
 @media print{body{padding:0}}
 </style>
 
