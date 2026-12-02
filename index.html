@@ -636,7 +636,7 @@ function rcrRender(){
  let h='<div class="card"><div class="ac-h"><div class="ct">Recurrentes</div><button class="btn" id="acRx" type="button">← Volver</button></div><div class="mu">Proveedores y contratistas que ingresaron al menos '+RCR.min+' veces (en días distintos) durante los últimos '+RCR.dias+' días.</div></div>';
  h+=L.length?L.map(c=>'<div class="card"><div class="ac-h"><div class="ct">'+esc(c.n)+'</div><span class="pill ok">'+c.ps.length+'</span></div>'
   +c.ps.map(p=>'<div class="ac-i"><div><b>'+esc(p.f[3]||"-")+'</b><small>'+esc(String(p.f[4]||"").trim())+' · Última ubicación: '+esc(p.dst||"Sin ubicación")+'</small></div>'
-   +(p.dentro?'<span class="pill ok">Dentro</span>':'<button class="btn pr" data-ri="'+esc(p.d)+'" data-rk="'+esc(busNorm(c.n))+'"'+(RCR.pend.has(p.d)?' disabled':'')+'>Ingreso</button>')+'</div>').join("")+'</div>').join(""):'<div class="card"><div class="mu">Todavía no hay empresas recurrentes.</div></div>';
+   +(p.dentro?'<span class="pill ok">Dentro</span>':'<button class="btn pr bi" data-ri="'+esc(p.d)+'" data-rk="'+esc(busNorm(c.n))+'"'+(RCR.pend.has(p.d)?' disabled':'')+'>Ingreso</button>')+'</div>').join("")+'</div>').join(""):'<div class="card"><div class="mu">Todavía no hay empresas recurrentes.</div></div>';
  box.innerHTML=h;
 }
 function rcrToggle(v){
@@ -775,7 +775,7 @@ const CITP={};
 function citAct(c){
  if(c.ingresoAt){const t=c.ingresoAt.toDate?c.ingresoAt.toDate():null;return '<div class="row" style="margin-top:10px"><span class="pill ok">✅ Ingresó'+(t?" a las "+accHora(t):"")+'</span></div>'}
  if(c.fechaCita!==accHoyStr())return "";
- return '<div class="row" style="margin-top:10px"><button class="btn pr" data-ci="'+esc(c.id)+'">Ingresar</button></div>'}
+ return '<div class="row" style="margin-top:10px"><button class="btn pr bi" data-ci="'+esc(c.id)+'">Ingresar</button></div>'}
 async function citIngresar(id){
  const c=CIT.list.find(x=>x.id===id),s=$("#ciS");
  if(!c||c.ingresoAt||CITP[id])return;
@@ -908,7 +908,7 @@ document.addEventListener("change",e=>{if(e.target&&e.target.id==="pft"){const f
 
 function renderDash(){
  if(!AUTH&&GUARD){ED.on=false;dShell();return}
- if(!AUTH){ED.on=false;$("#dash").innerHTML=`<div class="card"><b>Dashboard – acceso restringido</b><p class="mu">Ingrese con su correo y contraseña de supervisor/administrador.</p><div class="g"><div><label>Correo</label><input id="le" type="email"></div><div><label>Contraseña</label><input id="lp" type="password"></div></div><div class="row" style="margin-top:10px"><button class="btn pr" id="li">Ingresar</button></div><div id="lm"></div></div><div class="card" style="margin-top:12px"><b>Vigilancia</b><p class="mu">Clave para ver el Control de acceso y dar salidas.</p><input id="gp" type="password" inputmode="numeric" autocomplete="off" placeholder="Clave"><div class="row" style="margin-top:10px"><button class="btn pr" id="gi">Entrar como vigilante</button></div><div id="gm"></div></div>`;return}
+ if(!AUTH){ED.on=false;$("#dash").innerHTML=`<div class="card"><b>Dashboard – acceso restringido</b><p class="mu">Ingrese con su correo y contraseña de supervisor/administrador.</p><div class="g"><div><label>Correo</label><input id="le" type="email"></div><div><label>Contraseña</label><input id="lp" type="password"></div></div><div class="row" style="margin-top:10px"><button class="btn pr bi" id="li">Ingresar</button></div><div id="lm"></div></div><div class="card" style="margin-top:12px"><b>Vigilancia</b><p class="mu">Clave para ver el Control de acceso y dar salidas.</p><input id="gp" type="password" inputmode="numeric" autocomplete="off" placeholder="Clave"><div class="row" style="margin-top:10px"><button class="btn pr" id="gi">Entrar como vigilante</button></div><div id="gm"></div></div>`;return}
  dShell();
  const RG=window.FB&&FB.range?FB.range():{from:"",to:"",n:150};
  const f=($("#fl")||{}).value||"",ft=($("#ft")||{}).value||"";
@@ -1727,6 +1727,9 @@ html .k>div:nth-child(1) b{color:var(--rd)}html .k>div:nth-child(2) b,html .k>di
  html .ac2{grid-template-columns:1fr}
 }
 @media(max-width:760px){html .brand .lg2{display:block;order:2;height:48px;padding:0;background:none;mix-blend-mode:multiply}}@media(max-width:600px){html .brand .lg{height:38px}html .brand .lg2{height:46px}}
+/* Botones de ingreso: la palabra siempre completa, nunca partida ni recortada */
+html .btn.bi,html button.bi{white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none;flex:none;width:auto;min-width:max-content;overflow:visible;text-overflow:clip}
+html .ac-i>div:first-child{min-width:0;flex:1 1 auto}
 @media print{body{padding:0}}
 </style>
 
