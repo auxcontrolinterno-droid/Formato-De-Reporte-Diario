@@ -1,6 +1,6 @@
 /* Service worker: permite instalar la app y abrir la pantalla aunque no haya señal.
    Los datos en vivo (Firebase, hojas de Google) siempre van a la red. */
-const V = "DESIAL-v7";
+const V = "DESIAL-v8";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192x192.png", "./icon-512x512.png", "./desial-logo.png", "./desial-logo-sb.png"];
 
 self.addEventListener("install", e => {

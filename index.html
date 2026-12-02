@@ -1512,6 +1512,8 @@ window.dTab=function(t){_tab(t);Object.keys(T).forEach(k=>{const p=Q("#dx-"+k);i
  #dnav b{font-size:17px;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #dmask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;opacity:0;pointer-events:none;transition:opacity .2s;display:block}
  #dmenu{position:fixed;top:0;bottom:0;left:0;width:min(82vw,320px);background:var(--sf);color:var(--tx);z-index:1001;transform:translateX(-102%);transition:transform .22s;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-shadow:4px 0 20px rgba(0,0,0,.25);overflow-y:auto}
+ #dmenu .dlogo{flex:none;display:flex;align-items:center;justify-content:center;height:150px;margin:16px 16px 6px;border-radius:16px;background:linear-gradient(145deg,#eceff5,#c3c9d6);border:1px solid #f4f6fa;box-shadow:inset 2px 2px 3px rgba(255,255,255,.9),inset -3px -3px 6px rgba(70,80,110,.28),0 6px 14px rgba(0,0,0,.25);overflow:hidden}
+ #dmenu .dlogo img{display:block;height:88%;width:auto;max-width:100%;margin:0;object-fit:contain}
  #dmenu h4{margin:0;padding:18px 20px 10px;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--mu)}
  #dmenu button{border:0;background:none;color:var(--tx);font:inherit;font-size:16px;font-weight:600;text-align:left;padding:15px 20px;border-left:4px solid transparent;cursor:pointer}
  #dmenu button.on{background:var(--lb);color:var(--pr);border-left-color:var(--sig)}
@@ -1535,7 +1537,7 @@ window.dTab=function(t){_tab(t);Object.keys(T).forEach(k=>{const p=Q("#dx-"+k);i
  function open(){
   mk();
   const m=$q("#dmenu"),cur=(window.DT||"");
-  m.innerHTML="<h4>Secciones</h4>"+Array.from(document.querySelectorAll("#dash .dsub button[data-dt]")).map(b=>'<button data-go="'+b.dataset.dt+'"'+(b.classList.contains("on")?' class="on"':'')+'>'+b.textContent+'</button>').join("");
+  m.innerHTML='<div class="dlogo"><img src="desial-logo-sb.png" alt="DESIAL"></div><h4>Secciones</h4>'+Array.from(document.querySelectorAll("#dash .dsub button[data-dt]")).map(b=>'<button data-go="'+b.dataset.dt+'"'+(b.classList.contains("on")?' class="on"':'')+'>'+b.textContent+'</button>').join("");
   document.body.classList.add("dm-open");
  }
  function close(){document.body.classList.remove("dm-open")}
