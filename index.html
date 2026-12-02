@@ -1663,4 +1663,69 @@ html header{padding-top:18px;padding-bottom:18px}
  html header p{margin-top:8px}
 }
 </style>
+<style id="panelcss">
+/* ===== Estilo "Panel de supervisión": barra lateral en PC, barra inferior en móvil ===== */
+:root{--fd:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fb:var(--fd);--bg:#f1f4fa;--bd:#e1e6f0;--nv:#141b3d;--ac:#2a58a8}
+body{background:var(--bg)}
+html header{background:transparent;box-shadow:none;border:0;animation:none;padding:26px 32px 4px}
+header::after{display:none}
+html header h1{font:700 28px/1.15 var(--fd);color:var(--nv);letter-spacing:0}
+html header h1 span{font-size:.5em;font-weight:500;color:var(--mu);letter-spacing:0}
+html header p b{font-weight:400;color:var(--mu)}
+html .brand{flex-wrap:nowrap}
+html .brand>.tt{order:0;border:0;padding:0}
+html .brand .lg{order:1;height:44px;background:#fff;border-radius:10px;padding:3px 8px}
+html .brand .lg2{order:2;height:48px;padding:0}
+html main{max-width:1180px;margin:0 auto;padding:16px 32px 48px}
+html .card,html .k>div,html .rc,html .bp,html .xi{border:1px solid var(--bd);border-radius:16px;box-shadow:none}
+html .card{padding:20px}
+html .rc,html .bp,html .xi{border-left-width:5px}
+html .ct{font:700 17px var(--fd);color:var(--nv)}
+html .sec{top:env(safe-area-inset-top,0px);background:var(--nv);border-left-color:var(--ac)}
+html th,html .ac-t th,html .gt th{background:#e8eefb;color:var(--nv)}
+html .btn{border-radius:10px;font-weight:600}
+html .btn.pr{background:#1c2a5e;border-color:#1c2a5e;color:#fff}
+.bar i{background:var(--ac)}
+/* Indicadores: tarjetas blancas con número grande de color */
+html .k{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+html .k>div,html #dp .k .k2,html #da .k>div:first-child{grid-column:auto;order:0;background:var(--sf);color:var(--tx);padding:18px 20px}
+html #dp .k .k2 small,html #da .k>div:first-child small,html #dp .k .k2 em,html #da .k>div:first-child em{color:var(--mu)}
+html .k b{font:700 40px/1.1 var(--fd);color:var(--nv)}
+html .k>div:nth-child(1) b{color:var(--rd)}html .k>div:nth-child(2) b,html .k>div:nth-child(3) b{color:var(--ac)}html .k>div:nth-child(4) b{color:#1c7a3f}
+/* Barra lateral (PC) */
+@media(min-width:761px){
+ body{padding-left:248px}
+ html nav{position:fixed;inset:0 auto 0 0;width:248px;flex-direction:column;gap:4px;padding:20px 16px;background:var(--nv);box-shadow:none;border:0;overflow:visible;z-index:20}
+ nav::before{content:"";flex:none;height:56px;margin-bottom:24px;border-radius:10px;background:#fff url(desial-logo.png) center/contain no-repeat}
+ html body nav button,html body nav button.on{text-align:left;padding:11px 14px;border-radius:8px;font:600 15px var(--fd);color:#cfd8ee;box-shadow:none}
+ html body nav button.on{background:var(--ac);color:#fff}
+ html body nav button:hover{background:rgba(255,255,255,.08)}
+ html body nav button.on:hover{background:var(--ac)}
+ #dash .dsub{position:fixed;left:0;top:260px;bottom:0;width:248px;flex-direction:column;gap:4px;margin:0;padding:0 16px 16px;border:0;overflow-y:auto;z-index:21}
+ #dash .dsub::before{content:"SUPERVISIÓN";color:#8e9ac0;font:600 11px var(--fd);letter-spacing:1.2px;padding:0 14px 6px}
+ html #dash .dsub button{text-align:left;margin:0;border:0;border-radius:8px;padding:11px 14px;font:600 15px var(--fd);color:#cfd8ee}
+ html #dash .dsub button.on{background:rgba(255,255,255,.14);color:#fff}
+ html #dash .dsub button:hover{background:rgba(255,255,255,.08)}
+}
+/* Móvil: barra inferior */
+@media(max-width:760px){
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+ html nav{position:fixed;inset:auto 0 0 0;top:auto;justify-content:space-around;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--nv);overflow:visible;z-index:20;box-shadow:0 -4px 16px rgba(15,29,58,.2)}
+ html body nav button,html body nav button.on{flex:1;text-align:center;padding:11px 4px;min-height:44px;border-radius:10px;font:600 13px var(--fd);color:#cfd8ee;box-shadow:none}
+ html body nav button.on{background:var(--ac);color:#fff}
+ html main{padding:12px 12px 24px}
+ html .card{padding:14px}
+ html .k{grid-template-columns:1fr 1fr;gap:10px}
+ html .k>div,html #dp .k .k2,html #da .k>div:first-child{padding:12px 14px}
+ html .k b{font-size:32px}
+ html .ts{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ html header{padding:14px 14px 4px}
+ html header h1{font-size:clamp(20px,6vw,24px)}
+ html .brand>.tt{border:0;padding-top:4px}
+ html .ac2{grid-template-columns:1fr}
+}
+@media(max-width:600px){html .brand .lg{height:36px}html .brand .lg2{height:44px}}
+@media print{body{padding:0}}
+</style>
+
 </body></html>
