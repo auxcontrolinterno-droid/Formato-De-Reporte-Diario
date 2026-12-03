@@ -1329,7 +1329,7 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);l
 /* ===== Control de acceso y citas: ahora en el MISMO Firebase que los reportes ===== */
 /* Control de acceso y citas viven en su PROPIO proyecto Firebase (control-de-acceso-b04a4); aquí se leen en vivo con una 2ª app */
 const appA=initializeApp({apiKey:"AIzaSyBfdtZjGnnRW3W1B02kq_2YgshWuuSZr2o",authDomain:"control-de-acceso-b04a4.firebaseapp.com",projectId:"control-de-acceso-b04a4",storageBucket:"control-de-acceso-b04a4.firebasestorage.app",messagingSenderId:"212919729909",appId:"1:212919729909:web:0614f098a98616c4e2cfbc",measurementId:"G-NHMT8KJ8WR"},"acceso");
-const dbA=getFirestore(appA);let aun=null,cun=null,pun=null;
+const dbA=getFirestore(appA),authA=getAuth(appA);let aun=null,cun=null,pun=null;
 window.FBA={
  watch:(ok,err)=>{if(aun)return;aun=onSnapshot(query(collection(dbA,"movimientos"),orderBy("ts","desc"),limit(5000)),s=>ok(s.docs.map(d=>d.data({serverTimestamps:"estimate"}))),e=>{aun=null;err(e)})},
  salida:o=>setDoc(doc(collection(dbA,"movimientos")),Object.assign({tipo:"SALIDA"},o,{ts:serverTimestamp()})),
@@ -1337,10 +1337,10 @@ window.FBA={
  ingresoRec:o=>setDoc(doc(collection(dbA,"movimientos")),Object.assign({tipo:"INGRESO"},o,{ts:serverTimestamp()})),
  watchCitas:(ok,err)=>{if(cun)return;cun=onSnapshot(query(collection(dbA,"citas"),orderBy("ts","desc"),limit(2000)),s=>ok(s.docs.map(d=>Object.assign({id:d.id},d.data({serverTimestamps:"estimate"})))),e=>{cun=null;err(e)})},
  watchPermisos:(ok,err)=>{if(pun)return;pun=onSnapshot(collection(dbA,"permisos"),s=>ok(s.docs.map(d=>Object.assign({id:d.id},d.data()))),e=>{pun=null;err(e)})},
- addPermiso:(id,o)=>{const u=auth.currentUser;if(!u||u.isAnonymous)return Promise.reject(new Error("Solo los supervisores con cuenta pueden crear permisos"));return setDoc(doc(dbA,"permisos",id),Object.assign({},o,{ts:serverTimestamp(),por:(auth.currentUser&&auth.currentUser.email)||"vigilancia"}),{merge:true})},
+ addPermiso:(id,o)=>{const u=authA.currentUser;if(!u||u.isAnonymous)return Promise.reject(new Error("Solo los supervisores con cuenta pueden crear permisos"));return setDoc(doc(dbA,"permisos",id),Object.assign({},o,{ts:serverTimestamp(),por:(auth.currentUser&&auth.currentUser.email)||"vigilancia"}),{merge:true})},
  delPermiso:id=>deleteDoc(doc(dbA,"permisos",id)),
  watchAreasCitas:(ok,err)=>onSnapshot(doc(dbA,"configCitas","areas"),s=>ok(s.exists()?s.data():null),err),
- saveAreasCitas:l=>{const u=auth.currentUser;if(!u||u.isAnonymous)return Promise.reject(new Error("Solo los supervisores con cuenta pueden administrar las áreas"));return setDoc(doc(dbA,"configCitas","areas"),{...(Array.isArray(l)?{areas:l}:l),ts:serverTimestamp(),por:u.email||""},{merge:true})}
+ saveAreasCitas:l=>{const u=authA.currentUser;if(!u||u.isAnonymous)return Promise.reject(new Error("Sin sesión en el proyecto de citas: cierra sesión y vuelve a entrar. Tu correo debe existir en Authentication de control-de-acceso-b04a4"));return setDoc(doc(dbA,"configCitas","areas"),{...(Array.isArray(l)?{areas:l}:l),ts:serverTimestamp(),por:u.email||""},{merge:true})}
 };
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),defFrom=()=>{const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth()-1,1))},PG=150;
 let RG={from:defFrom(),to:"",n:PG};
@@ -1354,8 +1354,8 @@ window.FB={
   return b.commit()},
  sign:(id,o)=>updateDoc(doc(db,"reportes",id),o),
  photo:async id=>{const x=await getDoc(doc(db,"evidencias",id));if(!x.exists())throw new Error("sin foto");return x.data().d},
- login:(e,p)=>signInWithEmailAndPassword(auth,e,p),
- logout:async()=>{await signOut(auth)},
+ login:async(e,p)=>{const r=await signInWithEmailAndPassword(auth,e,p);try{await signInWithEmailAndPassword(authA,e,p)}catch(x){console.warn("Sin sesión en control-de-acceso:",x.code)}return r},
+ logout:async()=>{await signOut(auth);try{await signOut(authA)}catch(x){}},
  saveLayout:o=>setDoc(doc(db,"config","layout"),{data:JSON.stringify(o),updatedAt:Date.now(),by:UID}),
  recAdd:(p,k,t)=>setDoc(doc(db,"recomendaciones",p+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,6)),{p,k,t,by:UID,who:(auth.currentUser&&auth.currentUser.email)||"",at:Date.now()}),
  recDel:id=>deleteDoc(doc(db,"recomendaciones",id)),
