@@ -752,7 +752,7 @@ function citRender(){
  const cn={};b.forEach(c=>{cn[c.area]=(cn[c.area]||0)+1});
  const ca=$("#ciA");if(ca){
   if(!ca.querySelector("select"))ca.innerHTML='<div style="width:100%"><label for="ciAs">Filtrar por área</label><select id="ciAs"></select></div>';
-  const sl=$("#ciAs"),tx=['Todas las áreas ('+b.length+')'].concat(CIT_AREAS.map(x=>x+' ('+(cn[x]||0)+')'));
+  const sl=$("#ciAs"),tx=['Todas las áreas ('+b.length+')'].concat(CIT_AREAS.map(x=>citUp(x)+' ('+(cn[x]||0)+')'));
   if(sl.options.length!==tx.length||[...sl.options].some((o,k)=>o.value!==(k?CIT_AREAS[k-1]:""))){sl.innerHTML=["",...CIT_AREAS].map(x=>'<option value="'+esc(x)+'"></option>').join("")}
   tx.forEach((t,k)=>{if(sl.options[k].textContent!==t)sl.options[k].textContent=t});
   if(sl.value!==(CIT.area||""))sl.value=CIT.area||"";
@@ -761,17 +761,17 @@ function citRender(){
  const k=c=>(c.fechaCita||"")+" "+(c.horaCita||"");
  a.sort((x,y)=>f?(k(x)<k(y)?-1:1):(k(x)<k(y)?1:-1));
  const n=$("#ciN");if(n)n.textContent=a.length;
- const s=$("#ciS");if(s)s.textContent=CIT.on&&!CIT.list.length?"Sin citas registradas.":(f?"Citas del "+citFecha(f):"Todas las citas")+(CIT.area?" · "+CIT.area:"")+(a.length?"":" · sin resultados");
+ const s=$("#ciS");if(s)s.textContent=CIT.on&&!CIT.list.length?"Sin citas registradas.":(f?"Citas del "+citFecha(f):"Todas las citas")+(CIT.area?" · "+citUp(CIT.area):"")+(a.length?"":" · sin resultados");
  const fd=(t,v)=>{const x=busFmt(v);return x?'<div><small>'+t+'</small><b>'+x+'</b></div>':""};
  const card=c=>{
   const reg=c.ts&&c.ts.toDate?c.ts.toDate():null;
   return '<div class="bp"><div class="rh"><div style="flex:1"><h3>'+esc(c.nombre||"-")+'</h3><div class="mu">Cédula: '+esc(c.doc||"-")+' · '+esc(c.rol||"-")+'</div></div><span class="pill ok">'+citHora(c.horaCita)+'</span></div><div class="mg" style="margin-top:10px">'
-   +fd("Citado(a) en",c.areaTxt||c.area)+fd("Fecha de la cita",citFecha(c.fechaCita))+fd("Hora de la cita",citHora(c.horaCita))
+   +fd("Citado(a) en",citAT(c))+fd("Fecha de la cita",citFecha(c.fechaCita))+fd("Hora de la cita",citHora(c.horaCita))
    +fd("Tipo de documento",c.tipoDoc)+fd("Entidad",c.entidad)+fd("Teléfono",c.contacto)+fd("Placa",c.placa)
    +fd("Contacto de emergencia",c.emergenciaNombre)+fd("Tel. emergencia",c.emergencia)+fd("Parentesco",c.parentesco)+fd("Registrada",reg)
    +'</div>'+citAct(c)+'</div>'};
  const gr=[...CIT_AREAS,...new Set(a.map(c=>c.area||"").filter(x=>!CIT_AREAS.includes(x)))];
- L.innerHTML=gr.map(g=>{const z=a.filter(c=>(c.area||"")===g);return z.length?'<div class="dh">'+esc(g||"Sin área")+'<small>'+z.length+' cita'+(z.length===1?"":"s")+'</small></div>'+z.map(card).join(""):""}).join("");
+ L.innerHTML=gr.map(g=>{const z=a.filter(c=>(c.area||"")===g);return z.length?'<div class="dh">'+esc(g?citUp(g):"Sin área")+'<small>'+z.length+' cita'+(z.length===1?"":"s")+'</small></div>'+z.map(card).join(""):""}).join("");
 }
 const CITP={};
 function citAct(c){
@@ -800,9 +800,10 @@ function citAdmMsg(t,c){const e=$("#ciAm");if(!e)return;e.innerHTML='<div class=
 function citAdm(){
  const p=$("#ciAd");if(!p||!AUTH)return;
  const v=($("#ciNa")||{}).value||"";
- p.innerHTML='<div class="ct">Áreas de citas</div>'+CIT_AREAS.map((a,i)=>{const f=CIT_FIJAS.includes(a),o=f&&CIT_OPEN===a;return '<div class="ac-i" style="align-items:center"><div style="flex:1;min-width:0"><b>'+esc(a)+'</b>'+(f?'<small>El nombre es fijo; puede editar sus secciones'+(a==="Psicologías"?' y psicólogos':'')+'</small>':'')+'</div>'+(f?'<button class="btn" data-cao="'+i+'">'+(o?'Cerrar':'Editar')+'</button>':'<button class="btn" data-cae="'+i+'">Editar</button><button class="btn" data-cad="'+i+'">Eliminar</button>')+'</div>'+(o?citSecHtml(a):'')}).join("")+'<div class="row" style="margin-top:8px"><input id="ciNa" placeholder="Nueva área" maxlength="60" autocomplete="off"><button class="btn pr" id="ciAg">Agregar</button></div><div id="ciAm" style="margin-top:6px"></div>';
+ p.innerHTML='<div class="ct">Áreas de citas</div>'+CIT_AREAS.map((a,i)=>{const f=CIT_FIJAS.includes(a),o=f&&CIT_OPEN===a;return '<div class="ac-i" style="align-items:center"><div style="flex:1;min-width:0"><b>'+esc(citUp(a))+'</b>'+(f?'<small>El nombre es fijo; puede editar sus secciones'+(a==="Psicologías"?' y psicólogos':'')+'</small>':'')+'</div>'+(f?'<button class="btn" data-cao="'+i+'">'+(o?'Cerrar':'Editar')+'</button>':'<button class="btn" data-cae="'+i+'">Editar</button><button class="btn" data-cad="'+i+'">Eliminar</button>')+'</div>'+(o?citSecHtml(a):'')}).join("")+'<div class="row" style="margin-top:8px"><input id="ciNa" placeholder="Nueva área" maxlength="60" autocomplete="off"><button class="btn pr" id="ciAg">Agregar</button></div><div id="ciAm" style="margin-top:6px"></div>';
  $("#ciNa").value=v;
 }
+const citUp=a=>String(a==null?"":a).toLocaleUpperCase("es-CO"),citAT=c=>{const t=c.areaTxt||c.area||"",a=c.area||"";return a&&t.startsWith(a)?citUp(a)+t.slice(a.length):t};
 const citNom=v=>String(v||"").trim().replace(/\s+/g," ");
 const citDup=(n,sk)=>CIT_AREAS.some((a,i)=>i!==sk&&busNorm(a)===busNorm(n));
 async function citGuardar(l,ok){
