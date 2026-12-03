@@ -726,6 +726,8 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.datas
 /* ===== Subpestaña: Citas (llegan desde citas.html, colección "citas" del Firebase de Control de Acceso) ===== */
 const CIT_DEF=["Admisiones","Recursos humanos","SST","Vicerrectorías","Psicologías","Convivencia y disciplina","PE"],CIT_FIJAS=["Vicerrectorías","Psicologías"];
 const CIT={on:false,aw:false,list:[],t:0,area:"",est:""},CIT_AREAS=CIT_DEF.slice();
+const CIT_VICE_DEF=["Nido","Preprimaria","Primaria","Bachillerato"],CIT_PSICO_DEF=[{s:"Preprimaria",p:["María Nelly Urbina","Vanessa Chain","Silvia De Moya Duran"]},{s:"Primaria",p:["Natalia Noguera","Ángela Torres"]},{s:"Bachillerato",p:["Alejandra Gómez Franco","Hugo Santander"]}];
+const CIT_VICE=CIT_VICE_DEF.slice(),CIT_PSICO=JSON.parse(JSON.stringify(CIT_PSICO_DEF));let CIT_OPEN="";
 function citBuild(){
  const dc=$("#dc");if(!dc)return;
  if(!dc.dataset.b){dc.dataset.b="1";
@@ -736,7 +738,7 @@ function citBuild(){
 function citStart(){
  if(CIT.on)return;
  if(!window.FBA||!FBA.watchCitas){if(!CIT.t)CIT.t=setTimeout(()=>{CIT.t=0;citStart()},1000);return}
- if(!CIT.aw&&FBA.watchAreasCitas){CIT.aw=true;FBA.watchAreasCitas(a=>{const l=Array.isArray(a)&&a.length?a:CIT_DEF;CIT_AREAS.length=0;CIT_AREAS.push(...l);if(CIT.area&&!CIT_AREAS.includes(CIT.area))CIT.area="";citRender();citAdm()},e=>{CIT.aw=false;console.log(e)})}
+ if(!CIT.aw&&FBA.watchAreasCitas){CIT.aw=true;FBA.watchAreasCitas(d=>{d=d||{};const l=Array.isArray(d.areas)&&d.areas.length?d.areas:CIT_DEF;CIT_AREAS.length=0;CIT_AREAS.push(...l);citSecCargar(d);if(CIT.area&&!CIT_AREAS.includes(CIT.area))CIT.area="";citRender();citAdm()},e=>{CIT.aw=false;console.log(e)})}
  CIT.on=true;
  FBA.watchCitas(l=>{CIT.list=l;citRender()},e=>{CIT.on=false;console.log(e);const s=$("#ciS");if(s)s.innerHTML='<span class="msg err">No se pudieron leer las citas: '+esc(e.code||e.message)+'</span>'});
 }
@@ -798,7 +800,7 @@ function citAdmMsg(t,c){const e=$("#ciAm");if(!e)return;e.innerHTML='<div class=
 function citAdm(){
  const p=$("#ciAd");if(!p||!AUTH)return;
  const v=($("#ciNa")||{}).value||"";
- p.innerHTML='<div class="ct">Áreas de citas</div>'+CIT_AREAS.map((a,i)=>{const f=CIT_FIJAS.includes(a);return '<div class="ac-i" style="align-items:center"><div style="flex:1;min-width:0"><b>'+esc(a)+'</b>'+(f?'<small>🔒 Tiene secciones propias: no se puede renombrar ni eliminar</small>':'')+'</div>'+(f?'':'<button class="btn" data-cae="'+i+'">Editar</button><button class="btn" data-cad="'+i+'">Eliminar</button>')+'</div>'}).join("")+'<div class="row" style="margin-top:8px"><input id="ciNa" placeholder="Nueva área" maxlength="60" autocomplete="off"><button class="btn pr" id="ciAg">Agregar</button></div><div id="ciAm" style="margin-top:6px"></div>';
+ p.innerHTML='<div class="ct">Áreas de citas</div>'+CIT_AREAS.map((a,i)=>{const f=CIT_FIJAS.includes(a),o=f&&CIT_OPEN===a;return '<div class="ac-i" style="align-items:center"><div style="flex:1;min-width:0"><b>'+esc(a)+'</b>'+(f?'<small>El nombre es fijo; puede editar sus secciones'+(a==="Psicologías"?' y psicólogos':'')+'</small>':'')+'</div>'+(f?'<button class="btn" data-cao="'+i+'">'+(o?'Cerrar':'Editar')+'</button>':'<button class="btn" data-cae="'+i+'">Editar</button><button class="btn" data-cad="'+i+'">Eliminar</button>')+'</div>'+(o?citSecHtml(a):'')}).join("")+'<div class="row" style="margin-top:8px"><input id="ciNa" placeholder="Nueva área" maxlength="60" autocomplete="off"><button class="btn pr" id="ciAg">Agregar</button></div><div id="ciAm" style="margin-top:6px"></div>';
  $("#ciNa").value=v;
 }
 const citNom=v=>String(v||"").trim().replace(/\s+/g," ");
@@ -807,7 +809,41 @@ async function citGuardar(l,ok){
  if(!AUTH){alert("Solo los supervisores con acceso a la plataforma completa pueden administrar las áreas.");return false}
  if(!window.FBA||!FBA.saveAreasCitas){citAdmMsg("Firebase aún no carga.","err");return false}
  try{await FBA.saveAreasCitas(l);citAdmMsg(ok,"good");return true}
- catch(e){console.log(e);citAdmMsg("No se pudo guardar: "+(e.code||e.message),"err");return false}
+ catch(e){console.log(e);citAdmMsg("No se pudo guardar: "+(e.code||e.message),"err");alert("No se pudo guardar: "+(e.code||e.message));return false}
+}
+function citSecCargar(d){
+ const v=Array.isArray(d.vice)?d.vice.map(citNom).filter(Boolean):[];
+ const p=Array.isArray(d.psico)?d.psico.map(x=>({s:citNom(x&&x.s),p:Array.isArray(x&&x.p)?x.p.map(citNom).filter(Boolean):[]})).filter(x=>x.s&&x.p.length):[];
+ CIT_VICE.length=0;CIT_VICE.push(...(v.length?v:CIT_VICE_DEF));
+ CIT_PSICO.length=0;CIT_PSICO.push(...(p.length?p:JSON.parse(JSON.stringify(CIT_PSICO_DEF))));
+}
+function citSecHtml(a){
+ const b=(t,x,i,j)=>'<button class="btn" data-sa="'+x+'" data-i="'+i+'"'+(j==null?'':' data-j="'+j+'"')+'>'+t+'</button>';
+ const row=(n,bs)=>'<div class="ac-i" style="align-items:center"><div style="flex:1;min-width:0">'+esc(n)+'</div>'+bs+'</div>';
+ let h='<div style="margin:-2px 0 12px 10px;padding-left:10px;border-left:3px solid var(--bd)">';
+ if(a==="Vicerrectorías"){
+  h+='<div class="ct">Secciones de Vicerrectorías</div>'+CIT_VICE.map((n,i)=>row(n,b("Editar","vE",i)+b("Eliminar","vD",i))).join("")+'<div class="row" style="margin-top:8px">'+b("＋ Agregar sección","vA",0)+'</div>';
+ }else{
+  h+='<div class="ct">Secciones y psicólogos</div>'+CIT_PSICO.map((x,i)=>'<div style="margin-bottom:12px"><div class="ac-i" style="align-items:center"><div style="flex:1;min-width:0"><b>'+esc(x.s)+'</b></div>'+b("Editar","sE",i)+b("Eliminar","sD",i)+'</div><div style="margin-left:12px">'+x.p.map((n,j)=>row(n,b("Editar","pE",i,j)+b("Eliminar","pD",i,j))).join("")+'<div class="row">'+b("＋ Agregar psicólogo(a)","pA",i)+'</div></div></div>').join("")+'<div class="row" style="margin-top:8px">'+b("＋ Agregar sección","sA",0)+'</div>';
+ }
+ return h+'</div>';
+}
+async function citSecAccion(t){
+ if(!AUTH){alert("Solo los supervisores con acceso a la plataforma completa pueden administrar las áreas.");return}
+ const x=t.dataset.sa,i=+t.dataset.i,j=t.dataset.j==null?-1:+t.dataset.j;
+ const v=CIT_VICE.slice(),p=CIT_PSICO.map(z=>({s:z.s,p:z.p.slice()}));
+ const m=(tx)=>{citAdmMsg(tx,"err");alert(tx)};
+ const pedir=async q=>{const r=await uiP(q);if(r==null)return null;const n=citNom(r);if(n.length<2){m("Escriba el nombre (mínimo 2 letras).");return null}return n};
+ const dup=(l,n,sk)=>l.some((y,k)=>k!==sk&&busNorm(y)===busNorm(n));
+ if(x==="vA"){const n=await pedir("Nombre de la nueva sección de Vicerrectorías");if(!n)return;if(dup(v,n,-1))return m("Esa sección ya existe.");v.push(n);return citGuardar({vice:v},"✅ Sección agregada: "+n)}
+ if(x==="vE"){const o=v[i];if(o==null)return;const n=await pedir("Nuevo nombre para la sección «"+o+"»");if(!n||n===o)return;if(dup(v,n,i))return m("Esa sección ya existe.");v[i]=n;return citGuardar({vice:v},"✅ Sección renombrada: "+o+" → "+n)}
+ if(x==="vD"){if(v[i]==null)return;if(v.length<2)return m("Debe quedar al menos una sección.");if(!await uiC("¿Eliminar la sección «"+v[i]+"»? Las citas ya registradas se conservan."))return;const o=v.splice(i,1)[0];return citGuardar({vice:v},"Sección eliminada: "+o)}
+ if(x==="sA"){const s=await pedir("Nombre de la nueva sección de Psicologías");if(!s)return;if(dup(p.map(z=>z.s),s,-1))return m("Esa sección ya existe.");const n=await pedir("Nombre del primer psicólogo(a) de «"+s+"»");if(!n)return;p.push({s,p:[n]});return citGuardar({psico:p},"✅ Sección agregada: "+s+" · "+n)}
+ if(x==="sE"){if(!p[i])return;const o=p[i].s,n=await pedir("Nuevo nombre para la sección «"+o+"»");if(!n||n===o)return;if(dup(p.map(z=>z.s),n,i))return m("Esa sección ya existe.");p[i].s=n;return citGuardar({psico:p},"✅ Sección renombrada: "+o+" → "+n)}
+ if(x==="sD"){if(!p[i])return;if(p.length<2)return m("Debe quedar al menos una sección.");if(!await uiC("¿Eliminar la sección «"+p[i].s+"» con sus "+p[i].p.length+" psicólogo(s)? Las citas ya registradas se conservan."))return;const o=p.splice(i,1)[0];return citGuardar({psico:p},"Sección eliminada: "+o.s)}
+ if(x==="pA"){if(!p[i])return;const n=await pedir("Nombre del nuevo psicólogo(a) para «"+p[i].s+"»");if(!n)return;if(dup(p[i].p,n,-1))return m("Ese psicólogo(a) ya está en la sección.");p[i].p.push(n);return citGuardar({psico:p},"✅ Psicólogo(a) agregado: "+n)}
+ if(x==="pE"){if(!p[i]||p[i].p[j]==null)return;const o=p[i].p[j],n=await pedir("Nuevo nombre para «"+o+"»");if(!n||n===o)return;if(dup(p[i].p,n,j))return m("Ese psicólogo(a) ya está en la sección.");p[i].p[j]=n;return citGuardar({psico:p},"✅ Psicólogo(a) renombrado: "+o+" → "+n)}
+ if(x==="pD"){if(!p[i]||p[i].p[j]==null)return;if(p[i].p.length<2)return m("Cada sección debe tener al menos un psicólogo(a). Para quitarla, elimine la sección.");if(!await uiC("¿Eliminar a «"+p[i].p[j]+"» de «"+p[i].s+"»? Las citas ya registradas se conservan."))return;const o=p[i].p.splice(j,1)[0];return citGuardar({psico:p},"Psicólogo(a) eliminado: "+o)}
 }
 async function citAgregar(){
  const n=citNom(($("#ciNa")||{}).value);
@@ -831,9 +867,11 @@ async function citEliminar(i){
  citGuardar(CIT_AREAS.filter((x,k)=>k!==i),"Área eliminada: "+a);
 }
 document.addEventListener("click",e=>{
- const t=e.target.closest&&e.target.closest("#ciAdB,#ciAg,[data-cae],[data-cad]");if(!t)return;
+ const t=e.target.closest&&e.target.closest("#ciAdB,#ciAg,[data-cae],[data-cad],[data-cao],[data-sa]");if(!t)return;
  if(t.id==="ciAdB"){const p=$("#ciAd");p.classList.toggle("hide");if(!p.classList.contains("hide"))citAdm();return}
  if(t.id==="ciAg")return citAgregar();
+  if(t.dataset.cao!==undefined){const a=CIT_AREAS[+t.dataset.cao];CIT_OPEN=CIT_OPEN===a?"":a;return citAdm()}
+  if(t.dataset.sa!==undefined)return citSecAccion(t);
  if(t.dataset.cae!==undefined)return citEditar(+t.dataset.cae);
  citEliminar(+t.dataset.cad)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="ciNa"){e.preventDefault();citAgregar()}});
@@ -1300,8 +1338,8 @@ window.FBA={
  watchPermisos:(ok,err)=>{if(pun)return;pun=onSnapshot(collection(dbA,"permisos"),s=>ok(s.docs.map(d=>Object.assign({id:d.id},d.data()))),e=>{pun=null;err(e)})},
  addPermiso:(id,o)=>{const u=auth.currentUser;if(!u||u.isAnonymous)return Promise.reject(new Error("Solo los supervisores con cuenta pueden crear permisos"));return setDoc(doc(dbA,"permisos",id),Object.assign({},o,{ts:serverTimestamp(),por:(auth.currentUser&&auth.currentUser.email)||"vigilancia"}),{merge:true})},
  delPermiso:id=>deleteDoc(doc(dbA,"permisos",id)),
- watchAreasCitas:(ok,err)=>onSnapshot(doc(dbA,"configCitas","areas"),s=>ok(s.exists()?s.data().areas:null),err),
- saveAreasCitas:l=>{const u=auth.currentUser;if(!u||u.isAnonymous)return Promise.reject(new Error("Solo los supervisores con cuenta pueden administrar las áreas"));return setDoc(doc(dbA,"configCitas","areas"),{areas:l,ts:serverTimestamp(),por:u.email||""})}
+ watchAreasCitas:(ok,err)=>onSnapshot(doc(dbA,"configCitas","areas"),s=>ok(s.exists()?s.data():null),err),
+ saveAreasCitas:l=>{const u=auth.currentUser;if(!u||u.isAnonymous)return Promise.reject(new Error("Solo los supervisores con cuenta pueden administrar las áreas"));return setDoc(doc(dbA,"configCitas","areas"),{...(Array.isArray(l)?{areas:l}:l),ts:serverTimestamp(),por:u.email||""},{merge:true})}
 };
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),defFrom=()=>{const d=new Date();return iso(new Date(d.getFullYear(),d.getMonth()-1,1))},PG=150;
 let RG={from:defFrom(),to:"",n:PG};
